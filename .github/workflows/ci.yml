@@ -286,6 +286,15 @@ jobs:
           go-version: "stable"
       - run: go install golang.org/x/vuln/cmd/govulncheck@latest
       - run: govulncheck ./...
+      # PQ-81: the root has no dependencies, contrib/ has all of them. Every
+      # module under contrib/ is scanned, walked from the directory so a new one
+      # is not forgotten; scripts/contrib_test.sh asserts this step exists.
+      - name: govulncheck on every module under contrib/
+        run: |
+          for m in contrib/*/; do
+            echo "== $m"
+            (cd "$m" && govulncheck ./...)
+          done
 
   build-matrix:
     runs-on: ubuntu-latest

@@ -423,6 +423,16 @@ prints what to pick up.
   <!-- pq: prio=low size=L labels=probe ver=0.24.0 -->
 
 
+- [x] **PQ-81 — The dependencies of contrib/ are scanned too**: 16 Dependabot
+  alerts on `contrib/utls` (7 critical, all `golang.org/x/crypto`) piled up while
+  the `govulncheck` job stayed green, because it ran `./...` at the root — the one
+  module with no dependencies at all. Done: `x/crypto` 0.36.0 → 0.52.0,
+  `klauspost/compress` 1.17.4 → 1.20.2 and `andybalholm/brotli` 1.0.6 → 1.2.7
+  (govulncheck knew newer fixes than the alerts did), `x/sys` along; the job now
+  walks every module under `contrib/`, and `scripts/contrib_test.sh` fails if it
+  stops. With a patched toolchain (Go 1.27.4) all three modules report no
+  vulnerability; the standard-library findings left are the toolchain's.
+  <!-- pq: prio=high size=S labels=tests,delivery ver=1.1.4 -->
 - [x] **PQ-80 — The Apple Silicon leg of the Homebrew check, back on a runner that
   exists**: GitHub retired `macos-14`, and a job asking for it is cancelled at once
   ("The configuration 'macos-14-arm64-us-default' is not supported") while the

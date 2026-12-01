@@ -6,6 +6,18 @@ All notable changes to pqprobe are recorded here. The format is
 with its own section; `minor` for new profiles, checks or flags, `patch` for
 fixes. Items reference their `PQ-n` id in [BACKLOG.md](BACKLOG.md).
 
+## [1.1.4] - 2026-12-01
+
+### Security
+
+- **`contrib/utls` on fixed dependencies, and contrib/ scanned in CI (PQ-81).**
+  `golang.org/x/crypto` 0.36.0 → 0.52.0, `github.com/klauspost/compress`
+  1.17.4 → 1.20.2 and `github.com/andybalholm/brotli` 1.0.6 → 1.2.7 close the
+  16 alerts on the module (7 critical) and the two govulncheck also reported.
+  The root module is unchanged: it has no dependencies. The alerts had piled up
+  because the `govulncheck` job only scanned the root; it now walks every module
+  under `contrib/`, and `scripts/contrib_test.sh` asserts it does.
+
 ## [1.1.3] - 2026-11-27
 
 ### Changed
@@ -1892,6 +1904,7 @@ post-quantum-capable one, from a single static binary.
 - **Exit 0 whenever the probe ran** (PQ-8) — findings are output, not an error.
   `--exit-on S` opts into exit 1; a usage error is exit 2.
 
+[1.1.4]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.3
 [1.1.2]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.2
 [1.1.1]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.1
