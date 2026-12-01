@@ -97,5 +97,18 @@ for mod in "$root"/contrib/*/; do
 	esac
 done
 
+
+# PQ-81. Built is not enough: a module with dependencies needs them scanned. The
+# govulncheck job ran `./...` at the root, which has no dependencies and never
+# reaches into contrib/, so 16 Dependabot alerts on contrib/utls (7 critical,
+# all in golang.org/x/crypto) piled up with the security job green. The job has
+# to walk contrib/ itself, and it walks the directory rather than a list, so a
+# module added later is scanned without anybody remembering to.
+vulnjob=$(grep -vE '^[[:space:]]*#' "$ci" | awk '/^  govulncheck:/{f=1; next} f && /^  [a-z0-9_-]+:/{f=0} f')
+case "$vulnjob" in
+*"contrib/"*) ok "govulncheck scans the modules under contrib/, not only the root" ;;
+*) notok "govulncheck scans only the root module: contrib/ has the dependencies, and nobody checks them" ;;
+esac
+
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

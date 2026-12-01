@@ -423,6 +423,16 @@ prints what to pick up.
   <!-- pq: prio=low size=L labels=probe ver=0.24.0 -->
 
 
+- [x] **PQ-81 — The dependencies of contrib/ are scanned too**: 16 Dependabot
+  alerts on `contrib/utls` (7 critical, all `golang.org/x/crypto`) piled up while
+  the `govulncheck` job stayed green, because it ran `./...` at the root — the one
+  module with no dependencies at all. Done: `x/crypto` 0.36.0 → 0.52.0,
+  `klauspost/compress` 1.17.4 → 1.20.2 and `andybalholm/brotli` 1.0.6 → 1.2.7
+  (govulncheck knew newer fixes than the alerts did), `x/sys` along; the job now
+  walks every module under `contrib/`, and `scripts/contrib_test.sh` fails if it
+  stops. With a patched toolchain (Go 1.27.4) all three modules report no
+  vulnerability; the standard-library findings left are the toolchain's.
+  <!-- pq: prio=high size=S labels=tests,delivery ver=1.1.4 -->
 - [x] **PQ-80 — The Apple Silicon leg of the Homebrew check, back on a runner that
   exists**: GitHub retired `macos-14`, and a job asking for it is cancelled at once
   ("The configuration 'macos-14-arm64-us-default' is not supported") while the
@@ -432,12 +442,16 @@ prints what to pick up.
   (comments stripped) and on a `brew.yml` that loses either leg — the check
   PQ-41 described for `macos-13` had gone with the formula it lived next to.
   <!-- pq: prio=high size=S labels=delivery,tests ver=1.1.2 -->
-- [ ] **PQ-79 — The API table lists the fields, not only the names**: today
+- [x] **PQ-79 — The API table lists the fields, not only the names**: today
   `docs/compatibility.md` lists the exported *names* of `pq/`, so PQ-71 could add
   five fields to `pq.Options` without the page moving. Adding a field is a minor
   and not a break, so the page was not wrong — but a field *removed* or renamed
   is a major, and nothing would show it in a diff. Walk the struct fields too.
-  <!-- pq: prio=med size=S labels=docs,project -->
+  Done: every exported field of every exported struct in `pq/` is a row of the
+  table with its type as declared (a retyped field breaks an embedder too), and
+  a test reads the fields with `reflect` — not with the generator's parser — so
+  a generator that skips one cannot agree with itself.
+  <!-- pq: prio=med size=S labels=docs,project ver=1.1.3 -->
 ## M5 — Make the verdict actionable <!-- ms: target=v0.15.0 phase=shipped -->
 
 The class is the answer; these items are what an operator needs *around* it —
