@@ -86,6 +86,14 @@ jobs:
       - name: The release config's own tests
         run: sh scripts/goreleaser_test.sh
 
+      # PQ-82. The runner's preinstalled Homebrew can be too old to read what
+      # GoReleaser writes (`zap :not_required` failed macos-15-intel every
+      # Monday). A user's install updates Homebrew first; with
+      # HOMEBREW_NO_AUTO_UPDATE set, this step does it once.
+      - name: brew update, as a user's install would
+        if: ${{ github.event_name != 'pull_request' }}
+        run: brew update && brew --version
+
       # What a user actually types. On a pull request the tap still holds the
       # previous release, so this is skipped there: it would verify the old cask
       # and say nothing about the change under review.

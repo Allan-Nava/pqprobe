@@ -62,12 +62,20 @@ homebrew_casks:
     description: "Which classes of TLS client can still handshake with this endpoint"
     # The binary is unsigned, so macOS quarantines anything downloaded and
     # Gatekeeper refuses to run it: the install would succeed and the tool would
-    # not. Strip the attribute, the way checkfleet's cask does.
+    # not. Strip the attribute.
+    #
+    # PQ-82: in Homebrew's install-steps DSL (rendered as postflight_steps), not
+    # Ruby — GoReleaser deprecated the Ruby hook in v2.19 and `goreleaser check`
+    # fails on it. on_macos stands for the old `xattr -h` probe (/usr/bin/xattr
+    # exists only there); {{ .StagedPath }} renders Homebrew's {{staged_path}},
+    # which `run` expands inside args; must_succeed false because `run` fails the
+    # install by default, and a strip that fails must leave an install. The same
+    # change, proven on macOS runners, is segcheck's SC-108/SC-109.
     hooks:
       post:
-        install: |
-          if system_command "/usr/bin/xattr", args: ["-h"], print_stderr: false
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/pqprobe"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/pqprobe"], must_succeed: false
           end
     # "auto" publishes on a normal tag and skips on a **prerelease**. Without it
     # a v1.0.0-rc.1 tag would push its cask to the tap and every `brew install`
