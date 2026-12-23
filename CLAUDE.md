@@ -7,7 +7,11 @@ application data ever sent: `internal/clientprofile` defines the client shapes,
 `internal/probe` performs one handshake and classifies how it ended,
 `internal/verdict` turns a set of results into a class and findings,
 `internal/inventory` reads the target list, `internal/output` renders,
-`cmd/pqprobe` is the CLI.
+`cmd/pqprobe` is the CLI. `pq/` is the public Go API, the only importable package:
+its exported fields are listed in `docs/compatibility.md`, a test holds the two
+together, and removing, renaming or retyping one is a major version.
+`contrib/quic` and `contrib/utls` are modules of their own, because they have
+dependencies and the root module has none; CI builds, tests and scans each of them.
 
 This file is the Claude Code copy of the operating brief. [AGENTS.md](AGENTS.md)
 is the original — when the two disagree, AGENTS.md wins and this file gets
@@ -160,7 +164,7 @@ because it is derived from the sources, and it is not a CI gate either — that
 would make graphify a build dependency of a project whose whole point is having
 none.
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+It may not exist on this machine: when `graphify-out/` is missing, read the sources, or build the graph with `graphify build .`.
 
 Rules:
 - For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
