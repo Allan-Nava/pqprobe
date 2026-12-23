@@ -6,6 +6,15 @@ All notable changes to pqprobe are recorded here. The format is
 with its own section; `minor` for new profiles, checks or flags, `patch` for
 fixes. Items reference their `PQ-n` id in [BACKLOG.md](BACKLOG.md).
 
+## [1.1.6] - 2026-12-23
+
+### Changed
+
+- **`CLAUDE.md` describes the public API and the `contrib/` modules.** It named
+  every package but `pq/`, the one other programs import, and did not say that
+  `contrib/quic` and `contrib/utls` are modules of their own. It also no longer
+  assumes the knowledge graph exists on the machine. Documentation only.
+
 ## [1.1.5] - 2026-12-08
 
 ### Fixed
@@ -1915,6 +1924,7 @@ post-quantum-capable one, from a single static binary.
 - **Exit 0 whenever the probe ran** (PQ-8) — findings are output, not an error.
   `--exit-on S` opts into exit 1; a usage error is exit 2.
 
+[1.1.6]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.6
 [1.1.5]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.5
 [1.1.4]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.4
 [1.1.3]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.3
