@@ -423,6 +423,16 @@ prints what to pick up.
   <!-- pq: prio=low size=L labels=probe ver=0.24.0 -->
 
 
+- [x] **PQ-82 — The cask's hook in Homebrew's install steps, and brew update
+  first**: the weekly Homebrew check failed on `macos-15-intel`, whose preinstalled
+  Homebrew could not read `zap :not_required` (GoReleaser writes it into every
+  cask), and the cask's quarantine strip was the free-Ruby `postflight` that
+  GoReleaser deprecated in v2.19 and `goreleaser check` now refuses. Done: the hook
+  is `install_steps` (`run "/usr/bin/xattr"` inside `on_macos`, `must_succeed:
+  false`), `brew.yml` runs `brew update` before the install as a user's install
+  would, and `scripts/goreleaser_test.sh` asserts both (written first, four red).
+  The same change was proven on macOS runners in segcheck (SC-108, SC-109).
+  <!-- pq: prio=high size=S labels=delivery,tests ver=1.1.5 -->
 - [x] **PQ-81 — The dependencies of contrib/ are scanned too**: 16 Dependabot
   alerts on `contrib/utls` (7 critical, all `golang.org/x/crypto`) piled up while
   the `govulncheck` job stayed green, because it ran `./...` at the root — the one

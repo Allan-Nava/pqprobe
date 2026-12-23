@@ -48,6 +48,21 @@ if [ -f "$cfg" ]; then
 		ok "the quarantine attribute is stripped on install" ||
 		notok "no quarantine strip: an unsigned cask installs and then will not run"
 
+	# PQ-82. GoReleaser deprecated the free-Ruby hook (`hooks.post.install`,
+	# rendered as `postflight`) in v2.19, and `goreleaser check` fails on it; the
+	# hook is Homebrew's declarative install steps now. `run` fails the install
+	# when its command fails unless told otherwise, and a strip that fails must
+	# leave an install, not none (segcheck SC-108, where this was first proven).
+	if grep -Eq '^[[:space:]]+install:[[:space:]]*\|' "$cfg"; then
+		notok "the cask hook is still the deprecated Ruby install: block"
+	else
+		ok "no deprecated Ruby install: hook"
+	fi
+	grep -q "install_steps:" "$cfg" && ok "the hook is in Homebrew's install-steps DSL" ||
+		notok "no install_steps: the quarantine strip has no supported hook"
+	grep -q "must_succeed: false" "$cfg" && ok "a failed strip leaves an install, not none" ||
+		notok "no must_succeed: false: a failed xattr would fail brew install"
+
 	# The lesson the sibling repo paid for (CF-160): without this a v1.0.0-rc.1
 	# tag pushes its cask to the tap, and every `brew install` hands out a
 	# release candidate — the opposite of what an rc is for.
@@ -131,6 +146,18 @@ if printf '%s\n' "$brew_body" | grep -Eq "macos-[0-9]+([^a-z0-9-]|$)"; then
 	ok "brew.yml keeps an Apple Silicon leg"
 else
 	notok "brew.yml has no arm64 macOS leg: the cask is only tried on Intel"
+fi
+# PQ-82. The runner images ship the Homebrew they were built with, and
+# macos-15-intel's could not read `zap :not_required`, which GoReleaser writes
+# into every cask: the published cask failed there every Monday. A user's
+# brew install updates Homebrew first; with HOMEBREW_NO_AUTO_UPDATE set, the
+# job has to say so, before the install.
+upd=$(printf '%s\n' "$brew_body" | grep -n "brew update" | head -1 | cut -d: -f1)
+ins=$(printf '%s\n' "$brew_body" | grep -n "brew install --cask" | head -1 | cut -d: -f1)
+if [ -n "$upd" ] && [ -n "$ins" ] && [ "$upd" -lt "$ins" ]; then
+	ok "brew.yml updates Homebrew before the install, as a user's would"
+else
+	notok "brew.yml installs with the runner's preinstalled Homebrew (no brew update first)"
 fi
 if printf '%s\n' "$brew_body" | grep -q "macos-[0-9]*-intel"; then
 	ok "brew.yml keeps an Intel leg"
