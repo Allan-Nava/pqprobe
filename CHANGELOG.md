@@ -6,6 +6,16 @@ All notable changes to pqprobe are recorded here. The format is
 with its own section; `minor` for new profiles, checks or flags, `patch` for
 fixes. Items reference their `PQ-n` id in [BACKLOG.md](BACKLOG.md).
 
+## [1.1.7] - 2026-12-28
+
+### Changed
+
+- **Built and tested with Go 1.27, on GitHub Actions for Node 24 (PQ-83).** The
+  released binaries and the container image move from Go 1.26 to 1.27. Building from
+  source still needs only Go 1.26, and the build matrix now reads that version from
+  `go.mod`, so the promise is checked. Renovate opens one PR for all the actions and
+  one for the Go toolchain, instead of one each.
+
 ## [1.1.6] - 2026-12-23
 
 ### Changed
@@ -1924,6 +1934,7 @@ post-quantum-capable one, from a single static binary.
 - **Exit 0 whenever the probe ran** (PQ-8) — findings are output, not an error.
   `--exit-on S` opts into exit 1; a usage error is exit 2.
 
+[1.1.7]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.7
 [1.1.6]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.6
 [1.1.5]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.5
 [1.1.4]: https://github.com/Allan-Nava/pqprobe/releases/tag/v1.1.4

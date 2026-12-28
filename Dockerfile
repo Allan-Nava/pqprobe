@@ -3,13 +3,13 @@
 # when they are there, so the image carries CA certificates and nothing else.
 # There is no shell in it — a container that can only run one program is one
 # less thing to reason about when it is pointed at production endpoints.
-FROM golang:1.26-alpine AS build
+FROM golang:1.27-alpine AS build
 ARG VERSION=dev
 WORKDIR /src
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /pqprobe ./cmd/pqprobe
 
-FROM alpine:3.20 AS certs
+FROM alpine:3.24 AS certs
 RUN apk add --no-cache ca-certificates
 
 FROM scratch
