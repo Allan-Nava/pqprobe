@@ -13,10 +13,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.26"
+          go-version: "1.27"
 
       - name: gofmt
         run: |
@@ -83,10 +83,10 @@ jobs:
       matrix:
         module: [utls, quic]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.26"
+          go-version: "1.27"
       - name: The nested modules cannot contaminate the root
         run: sh scripts/contrib_test.sh
       - name: Build and test contrib/${{ matrix.module }}
@@ -103,10 +103,10 @@ jobs:
     # an endpoint sent. A crash lands in internal/probe/testdata/fuzz and
     # becomes a permanent test case.
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.26"
+          go-version: "1.27"
       - name: Fuzz the parsers that read what a peer sent
         env:
           FUZZTIME: 40s
@@ -128,17 +128,17 @@ jobs:
     # each configuration deserves is asserted. Docker is a CI dependency, never
     # the binary's: the runner has it, and the script skips without it.
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.26"
+          go-version: "1.27"
       - name: pqprobe against stacks that are not Go
         run: sh scripts/interop.sh
 
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The site is one committed static file that nothing builds, so a link
       # that stops resolving would otherwise be found by a reader.
       - name: No dead links in the documentation
@@ -167,7 +167,7 @@ jobs:
   release-tooling:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The notes in every GitHub release come out of CHANGELOG.md by script, so
       # the extractor is tested rather than eyeballed at tag time.
       - name: The release notes extractor and the release script's refusals
@@ -207,7 +207,7 @@ jobs:
   version:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: HEAD is the version the CHANGELOG names
@@ -231,14 +231,14 @@ jobs:
   action:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: action.yml is valid, with no expression inside a run block
         run: sh scripts/action.sh check
       - name: The action gate itself
         run: sh scripts/action_test.sh
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.26"
+          go-version: "1.27"
       - id: run
         uses: ./
         with:
@@ -257,7 +257,7 @@ jobs:
   backlog:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Lint the backlog
         run: ./scripts/backlog.sh lint
       - name: ROADMAP.md is in sync with BACKLOG.md
@@ -270,8 +270,8 @@ jobs:
   actions:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "stable"
       - run: go install github.com/rhysd/actionlint/cmd/actionlint@latest
@@ -280,8 +280,8 @@ jobs:
   govulncheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "stable"
       - run: go install golang.org/x/vuln/cmd/govulncheck@latest
@@ -303,10 +303,12 @@ jobs:
         goos: [linux, darwin, windows]
         goarch: [amd64, arm64]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
-          go-version: "1.26"
+          # The oldest Go that go.mod promises to people who build from source: every
+          # other job runs on the newest, and would not notice a newer API slipping in.
+          go-version-file: go.mod
       - env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
@@ -316,7 +318,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the image and probe a public endpoint with it
         run: |
           docker build -t pqprobe:test --build-arg VERSION=ci-${{ github.sha }} .

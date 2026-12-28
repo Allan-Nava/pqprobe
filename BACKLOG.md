@@ -423,6 +423,11 @@ prints what to pick up.
   <!-- pq: prio=low size=L labels=probe ver=0.24.0 -->
 
 
+- [x] **PQ-83 — Go 1.27 and the actions, in one change**: ten Renovate PRs had piled
+  up, one per action and one per file that names a Go version. Done together, with
+  `renovate.json` grouping the next ones, and the build matrix reading the oldest
+  supported Go from `go.mod` instead of a number in the workflow.
+  <!-- pq: prio=med size=S labels=delivery ver=1.1.7 -->
 - [x] **PQ-82 — The cask's hook in Homebrew's install steps, and brew update
   first**: the weekly Homebrew check failed on `macos-15-intel`, whose preinstalled
   Homebrew could not read `zap :not_required` (GoReleaser writes it into every
